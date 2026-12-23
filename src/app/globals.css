@@ -195,6 +195,133 @@ ul {
   background: linear-gradient(135deg, var(--light) 50%, var(--dark) 50%);
 }
 
+.number {
+  flex: none;
+  width: 1.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Names written on the globe */
+
+.lettering {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lettering > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fff;
+  font: 400 1.125rem/1 var(--font-display), sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+}
+
+.lettering b {
+  font-weight: 400;
+  color: var(--flare);
+}
+
+.lettering .is-short span {
+  display: none;
+}
+
+/* View switch and credits */
+
+.tools {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.tools button,
+.about button {
+  min-height: 44px;
+  padding: 6px 16px 4px;
+  background: var(--paper);
+  border: var(--edge);
+}
+
+.tools button:first-child {
+  background: var(--flare);
+}
+
+.tools button:hover,
+.about button:hover {
+  background: var(--mist);
+}
+
+.about {
+  max-width: min(30rem, calc(100vw - 32px));
+  margin: auto;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--edge);
+}
+
+.about::backdrop {
+  background: rgb(16 17 36 / 0.7);
+}
+
+.about h2 {
+  font: 900 2rem/1 var(--font-display), sans-serif;
+}
+
+.about p {
+  margin: 14px 0;
+}
+
+.about a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* Close-up of one region */
+
+.cutaway {
+  margin: 0 0 18px;
+}
+
+.cutaway svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--edge);
+}
+
+.cutaway ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.cutaway li {
+  display: flex;
+  gap: 10px;
+}
+
+.cutaway li > span:first-child {
+  font-weight: 700;
+}
+
 /* Region detail: a comic panel with a slanted title strip */
 
 .detail {
@@ -202,7 +329,7 @@ ul {
   top: 24px;
   right: 24px;
   width: 348px;
-  max-height: calc(100% - 48px);
+  max-height: calc(100% - 116px);
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -236,6 +363,11 @@ ul {
   -webkit-text-stroke: 7px var(--ink);
   paint-order: stroke fill;
   overflow-wrap: anywhere;
+}
+
+.detail h2 small {
+  font-size: 1.5rem;
+  color: var(--flare);
 }
 
 .detail h2:focus-visible {
@@ -382,6 +514,18 @@ ul {
     width: min(320px, calc(100vw - 28px));
     height: min(70dvh, 560px);
     margin-top: 8px;
+  }
+
+  .tools {
+    top: 68px;
+    right: 14px;
+    bottom: auto;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .lettering > div {
+    -webkit-text-stroke-width: 4px;
   }
 
   .index-body li button,

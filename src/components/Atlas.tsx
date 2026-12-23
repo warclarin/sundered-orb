@@ -9,7 +9,8 @@ import {
   type CSSProperties,
 } from "react";
 import { DOMAINS } from "@/world/domains";
-import { NEIGHBORS, SHARE } from "@/world/geometry";
+import { NEIGHBORS, SHARE, nearest } from "@/world/geometry";
+import Cutaway from "./Cutaway";
 import Globe, { type Insets } from "./Globe";
 import GlobeBoundary from "./GlobeBoundary";
 
@@ -26,9 +27,7 @@ const TERRAIN_NAMES = {
   void: "Void",
 } as const;
 
-const ALPHABETICAL = DOMAINS.map((domain, index) => ({ domain, index })).sort(
-  (a, b) => a.domain.name.localeCompare(b.domain.name),
-);
+const KEY = DOMAINS.map((domain, index) => ({ domain, index }));
 
 function useMedia(query: string) {
   return useSyncExternalStore(
@@ -54,9 +53,11 @@ const tint = (index: number) =>
 export default function Atlas() {
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+  const [flat, setFlat] = useState(false);
   const [onGlobe, setOnGlobe] = useState(false);
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
+  const about = useRef<HTMLDialogElement>(null);
   const tag = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
@@ -86,7 +87,7 @@ export default function Atlas() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || about.current?.open) return;
       if (listOpen) setListOpen(false);
       else close();
     };
@@ -103,8 +104,8 @@ export default function Atlas() {
   }, []);
 
   const words = query.trim().toLowerCase();
-  const matches = ALPHABETICAL.filter(({ domain }) =>
-    `${domain.name} ${domain.ruler} ${TERRAIN_NAMES[domain.terrain]}`
+  const matches = KEY.filter(({ domain, index }) =>
+    `${index + 1} ${domain.name} ${domain.ruler} ${TERRAIN_NAMES[domain.terrain]}`
       .toLowerCase()
       .includes(words),
   );
@@ -114,6 +115,8 @@ export default function Atlas() {
     : { left: 300, right: selected === null ? 0 : 380, bottom: 0 };
 
   const current = selected === null ? null : DOMAINS[selected];
+  const island = selected !== null && NEIGHBORS[selected].length === 0;
+  const onward = selected === null ? [] : island ? nearest(selected) : NEIGHBORS[selected];
 
   return (
     <main className="atlas">
@@ -122,6 +125,7 @@ export default function Atlas() {
           <Globe
             selected={selected}
             hovered={hovered}
+            flat={flat}
             insets={insets}
             reducedMotion={reducedMotion}
             onSelect={select}
@@ -149,7 +153,7 @@ export default function Atlas() {
           {listOpen ? "Close list" : "List all regions"}
         </button>
         <div className="index-body" id="region-list">
-          <label htmlFor="search">Find a region, ruler or terrain</label>
+          <label htmlFor="search">Search all 41 regions</label>
           <input
             id="search"
             type="search"
@@ -177,6 +181,7 @@ export default function Atlas() {
                     onPointerEnter={() => setHovered(index)}
                     onPointerLeave={() => setHovered(null)}
                   >
+                    <span className="number">{index + 1}</span>
                     <span className="swatch" aria-hidden="true" />
                     {domain.name}
                   </button>
@@ -196,7 +201,7 @@ export default function Atlas() {
         >
           <div className="detail-top">
             <h2 id="region-name" ref={heading} tabIndex={-1}>
-              {current.name}
+              {current.name} <small>{selected + 1}</small>
             </h2>
             <button type="button" className="close" onClick={close}>
               Close
@@ -218,9 +223,10 @@ export default function Atlas() {
                 <dd>{(SHARE[selected] * 100).toFixed(1)}%</dd>
               </div>
             </dl>
-            <h3>Shares a border with</h3>
+            {current.id === "undernought" && <Cutaway />}
+            <h3>{island ? "Nearest across the water" : "Shares a border with"}</h3>
             <ul className="neighbors">
-              {NEIGHBORS[selected].map((n) => (
+              {onward.map((n) => (
                 <li key={n}>
                   <button
                     type="button"
@@ -241,6 +247,34 @@ export default function Atlas() {
           </div>
         </article>
       )}
+
+      <div className="tools">
+        <button type="button" onClick={() => setFlat((v) => !v)}>
+          {flat ? "Show globe" : "Show flat map"}
+        </button>
+        <button type="button" onClick={() => about.current?.showModal()}>
+          About
+        </button>
+      </div>
+
+      <dialog ref={about} className="about" aria-labelledby="about-title">
+        <h2 id="about-title">About this world</h2>
+        <p>
+          Inspired by the patchwork-planet idea in Marvel’s <cite>Secret Wars</cite>{" "}
+          (2015). This is an unofficial fan-made project with its own world,
+          regions and artwork. It is not affiliated with or endorsed by Marvel.
+        </p>
+        <p>
+          To read about the original, visit{" "}
+          <a href="https://marvel.fandom.com/wiki/Battleworld_(Latverion)">
+            Battleworld on the Marvel Database wiki
+          </a>
+          .
+        </p>
+        <form method="dialog">
+          <button type="submit">Close</button>
+        </form>
+      </dialog>
 
       <div
         ref={tag}

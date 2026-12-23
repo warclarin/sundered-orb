@@ -14,8 +14,9 @@ npm run build
 
 ## Using it
 
-Drag to spin, scroll or pinch to zoom, and hover to see a region's name. Click a
-region, or pick one from the list, to fly there and read about it. Every region
+Drag to spin and scroll or pinch to zoom. Names and numbers are written on the
+globe, and more names appear as you zoom in. Click a region, or pick one from the
+numbered list, to fly there and read about it. "Show flat map" unrolls the globe. Every region
 can also be reached by keyboard through the list, and Escape closes the details.
 
 ## Changing it
@@ -27,3 +28,10 @@ can also be reached by keyboard through the list, and Escape closes the details.
   Its `warp` function must match the one in `geometry.ts`, or clicks near borders
   will pick the wrong region.
 - `src/components/`: the globe, list and detail panel.
+
+## Credits
+
+Inspired by the patchwork-planet idea in Marvel's *Secret Wars* (2015). This is an
+unofficial fan-made project with its own world, regions and artwork. It is not
+affiliated with or endorsed by Marvel. To read about the original, visit
+[Battleworld on the Marvel Database wiki](https://marvel.fandom.com/wiki/Battleworld_(Latverion)).
